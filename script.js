@@ -1,217 +1,339 @@
-document.addEventListener("DOMContentLoaded", function () {
-  const toggleImagePanel = document.getElementById("toggleImagePanel");
-  const toggleTextPanel = document.getElementById("toggleTextPanel");
-  const toggleDarkMode = document.getElementById("toggleDarkMode");
-  const imageFilters = document.getElementById("imageFilters");
-  const textOptions = document.getElementById("textOptions");
+document.addEventListener("DOMContentLoaded", () => {
   const imageForm = document.getElementById("imageForm");
   const imageUrlInput = document.getElementById("imageUrl");
+  const imageFileInput = document.getElementById("imageFile");
   const memeImage = document.getElementById("memeImage");
+  const memeTemplate = document.getElementById("memeTemplate");
+  const emptyState = document.getElementById("emptyState");
+  const statusMessage = document.getElementById("statusMessage");
   const downloadButton = document.getElementById("downloadButton");
   const topTextDisplay = document.getElementById("topTextDisplay");
   const bottomTextDisplay = document.getElementById("bottomTextDisplay");
-
-  // Modo oscuro
-  toggleDarkMode.addEventListener("click", function () {
-    document.body.classList.toggle("dark-mode");
-    const isDarkMode = document.body.classList.contains("dark-mode");
-    localStorage.setItem("darkMode", isDarkMode);
-  });
-
-  const savedDarkMode = localStorage.getItem("darkMode");
-  if (savedDarkMode === "true") {
-    document.body.classList.add("dark-mode");
-  }
-
-  /*alternar panel imagen a texto*/
-  toggleImagePanel.addEventListener("click", function () {
-    imageFilters.style.display = "block";
-    textOptions.style.display = "none";
-  });
-
-  toggleTextPanel.addEventListener("click", function () {
-    imageFilters.style.display = "none";
-    textOptions.style.display = "block";
-  });
-
-  /*carga imagen*/
-  imageForm.addEventListener("submit", function (event) {
-    event.preventDefault();
-    const imageUrl = imageUrlInput.value;
-    memeImage.src = imageUrl;
-  });
-
-  /*editar y remover*/
-  const editTopTextButton = document.getElementById("editTopText");
-  const removeTopTextButton = document.getElementById("removeTopText");
-  const editBottomTextButton = document.getElementById("editBottomText");
-  const removeBottomTextButton = document.getElementById("removeBottomText");
-
-  editTopTextButton.addEventListener("click", function () {
-    const topText = prompt("Introduce el texto superior:");
-    if (topText !== null) {
-      topTextDisplay.textContent = topText;
-      drawMeme();
-    }
-  });
-
-  removeTopTextButton.addEventListener("click", function () {
-    topTextDisplay.textContent = "";
-    drawMeme();
-  });
-
-  editBottomTextButton.addEventListener("click", function () {
-    const bottomText = prompt("Introduce el texto inferior:");
-    if (bottomText !== null) {
-      bottomTextDisplay.textContent = bottomText;
-      drawMeme();
-    }
-  });
-
-  removeBottomTextButton.addEventListener("click", function () {
-    bottomTextDisplay.textContent = "";
-    drawMeme();
-  });
-
-  /*restablecer filtros*/
-  const resetFiltersButton = document.getElementById("resetFilters");
-  resetFiltersButton.addEventListener("click", function () {
-    document.querySelectorAll("input[type=range]").forEach(function (input) {
-      input.value = input.getAttribute("value");
-    });
-    applyFilters();
-  });
-
-  /*aplicar filtros*/
-  const brightnessControl = document.getElementById("brightness");
-  const opacityControl = document.getElementById("opacity");
-  const contrastControl = document.getElementById("contrast");
-  const blurControl = document.getElementById("blur");
-  const grayscaleControl = document.getElementById("grayscale");
-  const sepiaControl = document.getElementById("sepia");
-  const hueControl = document.getElementById("hue");
-  const saturateControl = document.getElementById("saturate");
-  const invertControl = document.getElementById("invert");
-
-  const filterControls = [
-    brightnessControl,
-    opacityControl,
-    contrastControl,
-    blurControl,
-    grayscaleControl,
-    sepiaControl,
-    hueControl,
-    saturateControl,
-    invertControl,
+  const rangeControls = [...document.querySelectorAll('input[type="range"]')];
+  const filterIds = [
+    "brightness",
+    "contrast",
+    "saturate",
+    "opacity",
+    "blur",
+    "grayscale",
+    "sepia",
+    "hue",
+    "invert",
   ];
+  let currentObjectUrl = null;
 
-  filterControls.forEach(function (control) {
-    control.addEventListener("input", applyFilters);
-  });
+  const getControl = (id) => document.getElementById(id);
+  const getFilterValue = (id) => Number(getControl(id).value);
 
-  function applyFilters() {
-    const brightness = brightnessControl.value;
-    const opacity = opacityControl.value;
-    const contrast = contrastControl.value;
-    const blur = blurControl.value;
-    const grayscale = grayscaleControl.value;
-    const sepia = sepiaControl.value;
-    const hue = hueControl.value;
-    const saturate = saturateControl.value;
-    const invert = invertControl.value;
-
-    memeImage.style.filter = `
-            brightness(${brightness}%)
-            opacity(${opacity}%)
-            contrast(${contrast}%)
-            blur(${blur}px)
-            grayscale(${grayscale}%)
-            sepia(${sepia}%)
-            hue-rotate(${hue}deg)
-            saturate(${saturate}%)
-            invert(${invert}%)
-        `;
+  function getFilterString() {
+    return [
+      `brightness(${getFilterValue("brightness")}%)`,
+      `contrast(${getFilterValue("contrast")}%)`,
+      `saturate(${getFilterValue("saturate")}%)`,
+      `opacity(${getFilterValue("opacity")}%)`,
+      `blur(${getFilterValue("blur")}px)`,
+      `grayscale(${getFilterValue("grayscale")}%)`,
+      `sepia(${getFilterValue("sepia")}%)`,
+      `hue-rotate(${getFilterValue("hue")}deg)`,
+      `invert(${getFilterValue("invert")}%)`,
+    ].join(" ");
   }
 
-  /*SI NO HAY meme*/
-  downloadButton.addEventListener("click", function () {
-    if (!memeImage.complete || memeImage.naturalWidth === 0) {
-      alert("La imagen aún no se ha cargado completamente. Por favor, espera.");
+  function updateRangeOutput(input) {
+    const output = document.querySelector(`output[for="${input.id}"]`);
+    if (!output) return;
+    const suffix = input.id === "blur" || input.id === "fontSize" || input.id === "textPadding"
+      ? " px"
+      : input.id === "hue"
+        ? "°"
+        : input.id === "lineHeight"
+          ? ""
+          : "%";
+    output.value = `${input.value}${suffix}`;
+  }
+
+  function updateTextStyles() {
+    const isTransparent = getControl("transparentBackground").checked;
+    const alignment = getControl("textAlign").value;
+    const backgroundColor = getControl("backgroundColor").value;
+    const styles = {
+      fontFamily: getControl("fontFamily").value,
+      fontSize: `${getFilterValue("fontSize")}px`,
+      lineHeight: getControl("lineHeight").value,
+      color: getControl("textColor").value,
+      backgroundColor: isTransparent ? "transparent" : backgroundColor,
+      padding: `${getFilterValue("textPadding")}px`,
+      textAlign: alignment,
+      WebkitTextStroke: isTransparent ? `1px ${backgroundColor}` : "0 transparent",
+    };
+
+    [topTextDisplay, bottomTextDisplay].forEach((text) => {
+      Object.assign(text.style, styles);
+      text.classList.toggle("is-transparent", isTransparent);
+    });
+  }
+
+  function updatePreview() {
+    memeImage.style.filter = getFilterString();
+    updateTextStyles();
+    rangeControls.forEach(updateRangeOutput);
+  }
+
+  function setStatus(message, isError = false) {
+    statusMessage.textContent = message;
+    statusMessage.classList.toggle("is-error", isError);
+  }
+
+  function setImageSource(source, isLocalFile = false) {
+    setStatus("Cargando imagen…");
+    downloadButton.disabled = true;
+    memeImage.hidden = true;
+    emptyState.hidden = false;
+    memeImage.removeAttribute("src");
+    memeImage.onload = () => {
+      memeImage.hidden = false;
+      emptyState.hidden = true;
+      downloadButton.disabled = false;
+      updatePreview();
+      setStatus("Imagen lista. Personaliza tu meme y descárgalo.");
+    };
+    memeImage.onerror = () => {
+      memeImage.hidden = true;
+      emptyState.hidden = false;
+      setStatus("No se pudo cargar la imagen. Revisa el enlace o prueba con otro archivo.", true);
+    };
+    if (isLocalFile) {
+      memeImage.removeAttribute("crossorigin");
+    }
+    memeImage.src = source;
+  }
+
+  imageForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const source = imageUrlInput.value.trim();
+    if (!source) {
+      setStatus("Pega un enlace de imagen antes de cargarla.", true);
+      imageUrlInput.focus();
       return;
     }
 
-    drawMeme();
-    downloadMeme();
+    let parsedUrl;
+    try {
+      parsedUrl = new URL(source);
+    } catch {
+      setStatus("El enlace no es válido. Usa una URL completa (https://…).", true);
+      imageUrlInput.focus();
+      return;
+    }
+    if (!["http:", "https:"].includes(parsedUrl.protocol)) {
+      setStatus("El enlace debe comenzar con http:// o https://.", true);
+      return;
+    }
+    setImageSource(parsedUrl.href);
   });
 
-  /*SI HAY MEME, descarga*/
-  function downloadMeme() {
-    const dataURL = canvas.toDataURL("image/png");
-    const link = document.createElement("a");
-    link.href = dataURL;
-    link.download = "meme.png";
-    link.click();
+  imageFileInput.addEventListener("change", () => {
+    const file = imageFileInput.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setStatus("El archivo seleccionado no es una imagen.", true);
+      imageFileInput.value = "";
+      return;
+    }
+    if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+    currentObjectUrl = URL.createObjectURL(file);
+    imageUrlInput.value = "";
+    setImageSource(currentObjectUrl, true);
+  });
+
+  memeImage.addEventListener("load", () => {
+    if (memeImage.naturalWidth > 0) {
+      memeTemplate.style.aspectRatio = `${memeImage.naturalWidth} / ${memeImage.naturalHeight}`;
+    }
+  });
+
+  document.getElementById("imageTab").addEventListener("click", () => {
+    document.getElementById("imagePanel").hidden = false;
+    document.getElementById("textPanel").hidden = true;
+    document.getElementById("imageTab").classList.add("is-active");
+    document.getElementById("textTab").classList.remove("is-active");
+    document.getElementById("imageTab").setAttribute("aria-selected", "true");
+    document.getElementById("textTab").setAttribute("aria-selected", "false");
+  });
+
+  document.getElementById("textTab").addEventListener("click", () => {
+    document.getElementById("imagePanel").hidden = true;
+    document.getElementById("textPanel").hidden = false;
+    document.getElementById("textTab").classList.add("is-active");
+    document.getElementById("imageTab").classList.remove("is-active");
+    document.getElementById("textTab").setAttribute("aria-selected", "true");
+    document.getElementById("imageTab").setAttribute("aria-selected", "false");
+  });
+
+  document.getElementById("toggleDarkMode").addEventListener("click", (event) => {
+    const isDark = document.body.classList.toggle("dark-mode");
+    event.currentTarget.setAttribute("aria-pressed", String(isDark));
+    event.currentTarget.setAttribute(
+      "aria-label",
+      isDark ? "Activar modo claro" : "Activar modo oscuro",
+    );
+    localStorage.setItem("darkMode", String(isDark));
+  });
+
+  if (localStorage.getItem("darkMode") === "true") {
+    document.body.classList.add("dark-mode");
+    document.getElementById("toggleDarkMode").setAttribute("aria-pressed", "true");
+    document.getElementById("toggleDarkMode").setAttribute("aria-label", "Activar modo claro");
   }
 
-  // Función para dibujar el meme en el lienzo con los textos y estilos aplicados
-  function drawMeme() {
+  document.getElementById("resetFilters").addEventListener("click", () => {
+    filterIds.forEach((id) => {
+      const input = getControl(id);
+      input.value = input.defaultValue;
+    });
+    updatePreview();
+  });
+
+  rangeControls.forEach((input) => input.addEventListener("input", updatePreview));
+  [
+    "fontFamily",
+    "textAlign",
+    "textColor",
+    "backgroundColor",
+    "transparentBackground",
+  ].forEach((id) => getControl(id).addEventListener("input", updatePreview));
+
+  document.getElementById("editTopText").addEventListener("click", () => {
+    const text = window.prompt("Escribe el texto superior:", topTextDisplay.textContent);
+    if (text !== null) {
+      topTextDisplay.textContent = text;
+      updatePreview();
+    }
+  });
+  document.getElementById("editBottomText").addEventListener("click", () => {
+    const text = window.prompt("Escribe el texto inferior:", bottomTextDisplay.textContent);
+    if (text !== null) {
+      bottomTextDisplay.textContent = text;
+      updatePreview();
+    }
+  });
+  document.getElementById("removeTopText").addEventListener("click", () => {
+    topTextDisplay.textContent = "";
+  });
+  document.getElementById("removeBottomText").addEventListener("click", () => {
+    bottomTextDisplay.textContent = "";
+  });
+
+  function drawText(context, element, isTop, scale) {
+    const text = element.textContent.trim().toLocaleUpperCase("es");
+    if (!text) return;
+
+    const fontSize = getFilterValue("fontSize") * scale;
+    const padding = getFilterValue("textPadding") * scale;
+    const lineHeight = Number(getControl("lineHeight").value);
+    const alignment = getControl("textAlign").value;
+    const maxWidth = context.canvas.width * 0.9;
+    const x = alignment === "left"
+      ? context.canvas.width * 0.05 + padding
+      : alignment === "right"
+        ? context.canvas.width * 0.95 - padding
+        : context.canvas.width / 2;
+
+    context.font = `900 ${fontSize}px ${getControl("fontFamily").value}`;
+    context.textAlign = alignment;
+    context.textBaseline = "middle";
+    const words = text.split(/\s+/);
+    const lines = [];
+    let line = "";
+    words.forEach((word) => {
+      const candidate = line ? `${line} ${word}` : word;
+      if (line && context.measureText(candidate).width > maxWidth - padding * 2) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = candidate;
+      }
+    });
+    if (line) lines.push(line);
+
+    const lineSize = fontSize * lineHeight;
+    const blockHeight = lines.length * lineSize + padding * 2;
+    const blockTop = isTop ? padding : context.canvas.height - padding - blockHeight;
+    const startY = blockTop + padding + lineSize / 2;
+    const transparent = getControl("transparentBackground").checked;
+    const contentWidth = Math.max(
+      ...lines.map((lineText) => Math.min(context.measureText(lineText).width, maxWidth - padding * 2)),
+    );
+    const blockLeft = alignment === "left"
+      ? x - padding
+      : alignment === "right"
+        ? x - contentWidth - padding
+        : x - contentWidth / 2 - padding;
+
+    if (!transparent) {
+      context.fillStyle = getControl("backgroundColor").value;
+      context.fillRect(blockLeft, blockTop, contentWidth + padding * 2, blockHeight);
+    }
+
+    lines.forEach((lineText, index) => {
+      const y = startY + index * lineSize;
+      context.fillStyle = getControl("textColor").value;
+      context.fillText(lineText, x, y, maxWidth - padding * 2);
+      if (transparent) {
+        context.strokeStyle = getControl("backgroundColor").value;
+        context.lineWidth = Math.max(1, scale * 2);
+        context.strokeText(lineText, x, y, maxWidth - padding * 2);
+      }
+    });
+  }
+
+  downloadButton.addEventListener("click", () => {
+    if (!memeImage.complete || !memeImage.naturalWidth) {
+      setStatus("Carga una imagen antes de descargar el meme.", true);
+      return;
+    }
+
     const canvas = document.createElement("canvas");
-    const context = canvas.getContext("2d");
     canvas.width = memeImage.naturalWidth;
     canvas.height = memeImage.naturalHeight;
-
+    const context = canvas.getContext("2d");
+    if (!context) {
+      setStatus("Tu navegador no pudo preparar la descarga. Prueba con otro navegador.", true);
+      return;
+    }
+    context.filter = getFilterString();
     context.drawImage(memeImage, 0, 0, canvas.width, canvas.height);
+    context.filter = "none";
+    const scale = canvas.width / memeTemplate.clientWidth;
+    drawText(context, topTextDisplay, true, scale);
+    drawText(context, bottomTextDisplay, false, scale);
 
-    /*top y bottom text*/
-    const topText = topTextDisplay.textContent;
-    const bottomText = bottomTextDisplay.textContent;
-
-    if (topText) {
-      drawText(context, topText, canvas.width / 2, 10, "center");
-    }
-    if (bottomText) {
-      drawText(
-        context,
-        bottomText,
-        canvas.width / 2,
-        canvas.height - 10,
-        "center"
-      );
-    }
-
-    /*edicion de texto*/
-    function drawText(context, text, x, y, align) {
-      const fontFamily = document.getElementById("fontFamily").value;
-      const fontSize = document.getElementById("fontSize").value;
-      const textColor = document.getElementById("textColor").value;
-      const backgroundColor = document.getElementById("backgroundColor").value;
-      const transparentBackground = document.getElementById(
-        "transparentBackground"
-      ).checked;
-      const textPadding = document.getElementById("textPadding").value;
-      const lineHeight = document.getElementById("lineHeight").value;
-
-      context.font = `${fontSize}px ${fontFamily}`;
-      context.fillStyle = textColor;
-      context.textAlign = align;
-      context.textBaseline = "middle";
-
-      if (transparentBackground) {
-        context.strokeStyle = textColor;
-        context.strokeText(text, x, y);
-      } else {
-        context.fillStyle = backgroundColor;
-        context.fillRect(
-          x - context.measureText(text).width / 2 - textPadding,
-          y - fontSize / 2 - textPadding,
-          context.measureText(text).width + textPadding * 2,
-          fontSize + textPadding * 2
+    try {
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          setStatus("No se pudo generar el archivo. Prueba con otra imagen.", true);
+          return;
+        }
+        const downloadUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = downloadUrl;
+        link.download = "mi-meme.png";
+        link.click();
+        window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+        setStatus("¡Meme descargado! Ya puedes compartirlo.");
+      }, "image/png");
+    } catch (error) {
+      if (error.name === "SecurityError") {
+        setStatus(
+          "El servidor de esa imagen no permite exportarla. Descárgala y súbela desde tu dispositivo.",
+          true,
         );
-        context.fillStyle = textColor;
-        context.fillText(text, x, y);
+        return;
       }
+      throw error;
     }
+  });
 
-    
-  }
+  updatePreview();
 });

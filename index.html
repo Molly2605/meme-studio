@@ -1,141 +1,242 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Generador de Memes</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Raleway:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-</head>
-<body>
-    <header>
-        <h1>Generador de Memes</h1>
-        <nav>
-            <button class="toggleImagePanel" id="toggleImagePanel">Imagen</button>
-            <button class="toggleTextPanel" id="toggleTextPanel">Texto</button>
-            <button class="toggleDarkMode" id="toggleDarkMode">
-                <i class="far fa-moon"></i>
-            </button>
-        </nav>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Crea memes en tu navegador con tus propias imágenes, texto y filtros."
+    />
+    <meta name="theme-color" content="#f5f4f0" />
+    <title>Meme Studio — Generador de memes</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Meme Studio, inicio">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span>Meme Studio</span>
+      </a>
+      <nav class="topbar-actions" aria-label="Preferencias">
+        <button
+          class="icon-button"
+          id="toggleDarkMode"
+          type="button"
+          aria-label="Activar modo oscuro"
+          aria-pressed="false"
+        >
+          <span aria-hidden="true">◐</span>
+        </button>
+        <a class="header-link" href="#editor">Abrir editor <span aria-hidden="true">↗</span></a>
+      </nav>
     </header>
+
     <main>
-        <aside id="sidebar">
-            <div id="imageFilters" style="display: block;">
-                <h2>Filtros de Imagen</h2>
-                <ul id="filterList">
-                    <li>
-                        <label for="brightness">Brillo:</label>
-                        <input type="range" id="brightness" name="brightness" min="0" max="200" value="100">
-                    </li>
-                    <li>
-                        <label for="opacity">Opacidad:</label>
-                        <input type="range" id="opacity" name="opacity" min="0" max="100" value="100">
-                    </li>
-                    <li>
-                        <label for="contrast">Contraste:</label>
-                        <input type="range" id="contrast" name="contrast" min="0" max="200" value="100">
-                    </li>
-                    <li>
-                        <label for="blur">Desenfoque:</label>
-                        <input type="range" id="blur" name="blur" min="0" max="10" value="0">
-                    </li>
-                    <li>
-                        <label for="grayscale">Escala de grises:</label>
-                        <input type="range" id="grayscale" name="grayscale" min="0" max="100" value="0">
-                    </li>
-                    <li>
-                        <label for="sepia">Sepia:</label>
-                        <input type="range" id="sepia" name="sepia" min="0" max="100" value="0">
-                    </li>
-                    <li>
-                        <label for="hue">Tono (Hue):</label>
-                        <input type="range" id="hue" name="hue" min="0" max="360" value="0">
-                    </li>
-                    <li>
-                        <label for="saturate">Saturación:</label>
-                        <input type="range" id="saturate" name="saturate" min="0" max="200" value="100">
-                    </li>
-                    <li>
-                        <label for="invert">Negativo:</label>
-                        <input type="range" id="invert" name="invert" min="0" max="100" value="0">
-                    </li>
-                </ul>
-                <button id="resetFilters">Restablecer Filtros</button>
+      <section class="intro" aria-labelledby="pageTitle">
+        <div>
+          <p class="eyebrow">TU IDEA, EN FORMATO MEME</p>
+          <h1 id="pageTitle">Las buenas ideas <span>merecen un meme.</span></h1>
+          <p class="intro-copy">
+            Sube una imagen, agrega tu frase y dale tu propio estilo. Sin vueltas,
+            directamente desde tu navegador.
+          </p>
+        </div>
+        <div class="intro-note" aria-hidden="true">
+          <span>01</span>
+          <span>CREA · AJUSTA · DESCARGA</span>
+        </div>
+      </section>
+
+      <section class="workspace" id="editor" aria-label="Editor de memes">
+        <aside class="sidebar">
+          <div class="panel-tabs" role="tablist" aria-label="Opciones del editor">
+            <button
+              class="panel-tab is-active"
+              id="imageTab"
+              type="button"
+              role="tab"
+              aria-controls="imagePanel"
+              aria-selected="true"
+            >
+              <span aria-hidden="true">▧</span> Imagen
+            </button>
+            <button
+              class="panel-tab"
+              id="textTab"
+              type="button"
+              role="tab"
+              aria-controls="textPanel"
+              aria-selected="false"
+            >
+              <span aria-hidden="true">T</span> Texto
+            </button>
+          </div>
+
+          <section class="settings-panel" id="imagePanel" role="tabpanel" aria-labelledby="imageTab">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">PERSONALIZAR</p>
+                <h2>Imagen</h2>
+              </div>
+              <button class="text-button" id="resetFilters" type="button">Restablecer</button>
             </div>
 
-            <div id="textOptions" style="display: none;">
-                <h2>Opciones de Texto</h2>
-                <ul id="textOptionsList">
-                    <li><button id="editTopText">Editar texto superior</button></li>
-                    <li><button id="removeTopText">Remover texto superior</button></li>
-                    <li><button id="editBottomText">Editar texto inferior</button></li>
-                    <li><button id="removeBottomText">Remover texto inferior</button></li>
-                    <li>
-                        <label for="fontFamily">Cambiar familia de fuente:</label>
-                        <select id="fontFamily">
-                            <option value="Arial, sans-serif">Arial</option>
-                            <option value="Helvetica, sans-serif">Helvetica</option>
-                            <option value="Verdana, sans-serif">Verdana</option>
-                            <option value="Georgia, serif">Georgia</option>
-                            <option value="Times New Roman, serif">Times New Roman</option>
-                        </select>
-                    </li>
-                    <li>
-                        <label for="fontSize">Cambiar tamaño de fuente:</label>
-                        <input type="range" id="fontSize" name="fontSize" min="10" max="50" value="20">
-                    </li>
-                    <li>
-                        <label for="textAlign">Cambiar alineación:</label>
-                        <select id="textAlign">
-                            <option value="left">Izquierda</option>
-                            <option value="center">Centro</option>
-                            <option value="right">Derecha</option>
-                        </select>
-                    </li>
-                    <li>
-                        <label for="textColor">Cambiar color de texto:</label>
-                        <input type="color" id="textColor" name="textColor" value="#000000">
-                    </li>
-                    <li>
-                        <label for="backgroundColor">Cambiar color de fondo de texto:</label>
-                        <input type="color" id="backgroundColor" name="backgroundColor" value="#ffffff">
-                    </li>
-                    <li>
-                        <label for="transparentBackground">Fondo transparente:</label>
-                        <input type="checkbox" id="transparentBackground" name="transparentBackground">
-                    </li>
-                    <li>
-                        <label for="textPadding">Cambiar padding de texto:</label>
-                        <input type="range" id="textPadding" name="textPadding" min="0" max="50" value="10">
-                    </li>
-                    <li>
-                        <label for="lineHeight">Cambiar alto de línea de texto:</label>
-                        <input type="range" id="lineHeight" name="lineHeight" min="1" max="3" step="0.1" value="1">
-                    </li>
-                </ul>
+            <form id="imageForm">
+              <label class="field-label" for="imageUrl">Enlace de imagen</label>
+              <div class="url-field">
+                <input
+                  type="url"
+                  id="imageUrl"
+                  name="imageUrl"
+                  placeholder="https://ejemplo.com/imagen.jpg"
+                  autocomplete="url"
+                />
+                <button class="square-button" type="submit" aria-label="Cargar imagen desde enlace">
+                  →
+                </button>
+              </div>
+              <span class="field-hint">O elige una imagen de tu dispositivo</span>
+              <label class="upload-button" for="imageFile">
+                <span aria-hidden="true">＋</span> Seleccionar archivo
+              </label>
+              <input class="visually-hidden" type="file" id="imageFile" accept="image/*" />
+            </form>
+
+            <div class="divider"></div>
+            <h3 class="section-label">Ajustes de imagen</h3>
+            <div class="range-control">
+              <label for="brightness">Brillo <output for="brightness">100%</output></label>
+              <input type="range" id="brightness" min="0" max="200" value="100" />
             </div>
+            <div class="range-control">
+              <label for="contrast">Contraste <output for="contrast">100%</output></label>
+              <input type="range" id="contrast" min="0" max="200" value="100" />
+            </div>
+            <div class="range-control">
+              <label for="saturate">Saturación <output for="saturate">100%</output></label>
+              <input type="range" id="saturate" min="0" max="200" value="100" />
+            </div>
+            <div class="range-control">
+              <label for="opacity">Opacidad <output for="opacity">100%</output></label>
+              <input type="range" id="opacity" min="0" max="100" value="100" />
+            </div>
+            <div class="range-control">
+              <label for="blur">Desenfoque <output for="blur">0 px</output></label>
+              <input type="range" id="blur" min="0" max="10" value="0" />
+            </div>
+            <div class="range-control">
+              <label for="grayscale">Escala de grises <output for="grayscale">0%</output></label>
+              <input type="range" id="grayscale" min="0" max="100" value="0" />
+            </div>
+            <div class="range-control">
+              <label for="sepia">Sepia <output for="sepia">0%</output></label>
+              <input type="range" id="sepia" min="0" max="100" value="0" />
+            </div>
+            <div class="range-control">
+              <label for="hue">Tono <output for="hue">0°</output></label>
+              <input type="range" id="hue" min="0" max="360" value="0" />
+            </div>
+            <div class="range-control">
+              <label for="invert">Invertir <output for="invert">0%</output></label>
+              <input type="range" id="invert" min="0" max="100" value="0" />
+            </div>
+          </section>
+
+          <section
+            class="settings-panel"
+            id="textPanel"
+            role="tabpanel"
+            aria-labelledby="textTab"
+            hidden
+          >
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">PERSONALIZAR</p>
+                <h2>Texto</h2>
+              </div>
+            </div>
+            <div class="text-actions">
+              <button class="secondary-button" id="editTopText" type="button">Editar texto superior</button>
+              <button class="secondary-button" id="removeTopText" type="button">Quitar texto superior</button>
+              <button class="secondary-button" id="editBottomText" type="button">Editar texto inferior</button>
+              <button class="secondary-button" id="removeBottomText" type="button">Quitar texto inferior</button>
+            </div>
+            <div class="divider"></div>
+            <div class="select-control">
+              <label for="fontFamily">Tipografía</label>
+              <select id="fontFamily">
+                <option value="Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif">Impact</option>
+                <option value="Arial, sans-serif">Arial</option>
+                <option value="Helvetica, sans-serif">Helvetica</option>
+                <option value="Verdana, sans-serif">Verdana</option>
+                <option value="Georgia, serif">Georgia</option>
+                <option value="'Times New Roman', serif">Times New Roman</option>
+              </select>
+            </div>
+            <div class="range-control">
+              <label for="fontSize">Tamaño <output for="fontSize">36 px</output></label>
+              <input type="range" id="fontSize" min="14" max="64" value="36" />
+            </div>
+            <div class="select-control">
+              <label for="textAlign">Alineación</label>
+              <select id="textAlign">
+                <option value="left">Izquierda</option>
+                <option value="center" selected>Centro</option>
+                <option value="right">Derecha</option>
+              </select>
+            </div>
+            <div class="color-row">
+              <label for="textColor">Color de texto <input type="color" id="textColor" value="#ffffff" /></label>
+              <label for="backgroundColor">Fondo <input type="color" id="backgroundColor" value="#171717" /></label>
+            </div>
+            <label class="check-control" for="transparentBackground">
+              <input type="checkbox" id="transparentBackground" />
+              <span>Fondo de texto transparente</span>
+            </label>
+            <div class="range-control">
+              <label for="textPadding">Espaciado <output for="textPadding">10 px</output></label>
+              <input type="range" id="textPadding" min="0" max="50" value="10" />
+            </div>
+            <div class="range-control">
+              <label for="lineHeight">Alto de línea <output for="lineHeight">1.2</output></label>
+              <input type="range" id="lineHeight" min="1" max="3" step="0.1" value="1.2" />
+            </div>
+          </section>
         </aside>
 
-        <section id="memeEditor">
-            <form id="imageForm">
-                <label for="imageUrl">Ingresa el enlace de la imagen:</label>
-                <input type="text" id="imageUrl" name="imageUrl" required>
-                <button type="submit">Cargar Imagen</button>
-            </form>
-            <div class="memeTemplate">
-                <p id="topTextDisplay" class="meme-text">TOP TEXT</p>
-                <div id="imageContainer">
-                    <img id="memeImage" src="" alt="Imagen del meme">
-                </div>
-                <p id="bottomTextDisplay" class="meme-text">BOTTOM TEXT</p>
-                <button id="downloadButton">Descargar Meme</button>
+        <section class="canvas-area" aria-label="Vista previa del meme">
+          <div class="canvas-toolbar">
+            <div>
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>VISTA PREVIA</span>
             </div>
+            <span class="canvas-hint">Tu creación se guarda en tu dispositivo</span>
+          </div>
+          <div class="meme-stage">
+            <div class="meme-template" id="memeTemplate">
+              <div class="empty-state" id="emptyState">
+                <span class="empty-icon" aria-hidden="true">▧</span>
+                <strong>Tu próximo meme empieza acá</strong>
+                <span>Agrega una imagen para comenzar</span>
+              </div>
+              <img id="memeImage" alt="Vista previa de la imagen del meme" hidden />
+              <p id="topTextDisplay" class="meme-text meme-text-top">CUANDO TU IDEA ES BUENA</p>
+              <p id="bottomTextDisplay" class="meme-text meme-text-bottom">PERO EL MEME ES MEJOR</p>
+            </div>
+          </div>
+          <p class="status-message" id="statusMessage" role="status" aria-live="polite">
+            Elige una imagen para empezar a crear.
+          </p>
+          <button class="download-button" id="downloadButton" type="button" disabled>
+            <span aria-hidden="true">↓</span> Descargar meme <span class="download-format">PNG</span>
+          </button>
         </section>
+      </section>
     </main>
-
-    <script src="script.js"></script>
-</body>
+    <footer>
+      <span>Meme Studio</span>
+      <span>Hecho para compartir una buena idea.</span>
+    </footer>
+  </body>
 </html>
